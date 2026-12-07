@@ -22,7 +22,7 @@ func _ready() -> void:
 	_actualizar_barra_vida()
 
 	# Zuo dispara automáticamente cada diez segundos.
-	_crear_temporizador(2.0, _disparo)
+	_crear_temporizador(0.5, _disparo)
 
 
 func _process(delta: float) -> void:

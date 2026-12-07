@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdiq77kl6c8tw"
-path="res://.godot/imported/zombie.webp-c1ba766fb623f9a88b9fe4b500504c77.ctex"
+uid="uid://3hp7k51l5omk"
+path="res://.godot/imported/slime-2.png-1c79e2f098fa7bea95d6b229fa0df73b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/img/enemy/zombie.webp"
-dest_files=["res://.godot/imported/zombie.webp-c1ba766fb623f9a88b9fe4b500504c77.ctex"]
+source_file="res://assets/img/enemy/slime-2.png"
+dest_files=["res://.godot/imported/slime-2.png-1c79e2f098fa7bea95d6b229fa0df73b.ctex"]
 
 [params]
 

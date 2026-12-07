@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byx6p3btnvl2q"
-path="res://.godot/imported/willowisp.png-347bb6801e1ac9ab9abbe34afab27429.ctex"
+uid="uid://cvygr6caaqryf"
+path="res://.godot/imported/GoblinDagger.png-5bb9946a51a9af816a6e7e750964d70c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/img/enemy/willowisp.png"
-dest_files=["res://.godot/imported/willowisp.png-347bb6801e1ac9ab9abbe34afab27429.ctex"]
+source_file="res://assets/img/enemy/GoblinDagger.png"
+dest_files=["res://.godot/imported/GoblinDagger.png-5bb9946a51a9af816a6e7e750964d70c.ctex"]
 
 [params]
 
