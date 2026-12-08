@@ -52,7 +52,7 @@ func try_melee_attack(is_in_range: bool) -> void:
 	if not is_instance_valid(target) or not target.visible:
 		return
 	if target.has_method("take_damage"):
-		target.take_damage(attack_damage)
+		target.call("take_damage", attack_damage)
 		attack_cooldown_remaining = attack_interval
 
 
