@@ -212,7 +212,6 @@ offset_top = 20.0
 offset_right = 259.0
 offset_bottom = 54.0
 mouse_filter = 2
-value = 100.0
 texture_progress = ExtResource("7_fill")
 
 [node name="WaveCounter" type="Label" parent="HealthHUD" unique_id=1369102007]
