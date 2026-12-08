@@ -1,6 +1,6 @@
 extends AnimatedSprite2D
 
-const RAPIDEZ: float = 200.0
+const RAPIDEZ: float = 250.0
 const TAMANO_MAPA: Vector2 = Vector2(2160.0, 1440.0)
 const MARGEN_LIMITE: float = 32.0
 const VIDA_MAXIMA: float = 100.0

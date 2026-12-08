@@ -235,36 +235,42 @@ vertical_alignment = 1
 script = ExtResource("8_waves")
 
 [node name="goblin" type="AnimatedSprite2D" parent="." unique_id=908456489]
+visible = false
 position = Vector2(-838, 413)
 scale = Vector2(4.296872, 3.9218767)
 sprite_frames = SubResource("SpriteFrames_w7mgy")
 frame_progress = 0.4476965
 
 [node name="goblindager" type="AnimatedSprite2D" parent="." unique_id=1508048153]
+visible = false
 position = Vector2(-740, 411)
 scale = Vector2(3.9843743, 3.5781245)
 sprite_frames = SubResource("SpriteFrames_h4t55")
 frame_progress = 0.5231694
 
 [node name="chaman" type="AnimatedSprite2D" parent="." unique_id=1924918883]
+visible = false
 position = Vector2(-653, 411)
 scale = Vector2(3.9843743, 3.5781245)
 sprite_frames = SubResource("SpriteFrames_4e15o")
 frame_progress = 0.14743064
 
 [node name="slime" type="AnimatedSprite2D" parent="." unique_id=1887197931]
+visible = false
 position = Vector2(-565, 412)
 scale = Vector2(3.9843743, 3.5781245)
 sprite_frames = SubResource("SpriteFrames_cd40g")
 frame_progress = 0.5124429
 
 [node name="orc" type="AnimatedSprite2D" parent="." unique_id=1238124702]
+visible = false
 position = Vector2(-493, 234.00006)
 scale = Vector2(7.4921865, 6.664063)
 sprite_frames = SubResource("SpriteFrames_10eym")
 frame_progress = 0.42815346
 
 [node name="ogre" type="AnimatedSprite2D" parent="." unique_id=1858610080]
+visible = false
 position = Vector2(-759.99994, 211)
 scale = Vector2(8.980469, 8.128906)
 sprite_frames = SubResource("SpriteFrames_jtvhe")

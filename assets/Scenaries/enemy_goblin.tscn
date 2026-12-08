@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ensgo7dggwrn"]
 
-[ext_resource type="Script" path="res://assets/Scenaries/enemy_melee.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/img/enemy/Goblin.png" id="2_frame_a"]
-[ext_resource type="Texture2D" path="res://assets/img/enemy/Goblin-2.png" id="3_frame_b"]
+[ext_resource type="Script" uid="uid://d0islcaqp2ytg" path="res://assets/Scenaries/enemy_melee.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dygh5ri0buemi" path="res://assets/img/enemy/Goblin.png" id="2_frame_a"]
+[ext_resource type="Texture2D" uid="uid://ducf8t1pnk2vx" path="res://assets/img/enemy/Goblin-2.png" id="3_frame_b"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_enemy"]
 animations = [{
@@ -13,25 +13,23 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("3_frame_b")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 4.0
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape_enemy"]
-radius = 18
+radius = 18.0
 
-[node name="goblin" type="Area2D"]
+[node name="goblin" type="Area2D" unique_id=1275045444]
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("1_script")
-enemy_id = "goblin"
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1687307979]
 scale = Vector2(4, 4)
 sprite_frames = SubResource("SpriteFrames_enemy")
-animation = &"default"
 autoplay = "default"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1748483176]
 shape = SubResource("CircleShape_enemy")

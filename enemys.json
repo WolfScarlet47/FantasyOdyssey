@@ -21,7 +21,7 @@
 		},
 		"slime" : {
 			"health" : 50,
-			"speed" : 400,
+			"speed" : 300,
 			"damage" : 25,
 			"typeEnemy" : "meele" 
 		},
