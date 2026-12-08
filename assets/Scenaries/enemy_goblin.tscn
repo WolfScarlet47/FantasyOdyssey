@@ -23,7 +23,7 @@ radius = 18.0
 
 [node name="goblin" type="Area2D" unique_id=1275045444]
 collision_layer = 2
-collision_mask = 0
+collision_mask = 2
 script = ExtResource("1_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1687307979]
@@ -32,4 +32,11 @@ sprite_frames = SubResource("SpriteFrames_enemy")
 autoplay = "default"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1748483176]
+shape = SubResource("CircleShape_enemy")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
 shape = SubResource("CircleShape_enemy")
