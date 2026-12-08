@@ -205,6 +205,8 @@ texture = ExtResource("6_frame")
 expand_mode = 1
 
 [node name="HealthBar" type="TextureProgressBar" parent="HealthHUD" unique_id=1821346597]
+max_value = 1000.0
+value = 1000.0
 offset_left = 84.0
 offset_top = 20.0
 offset_right = 259.0
