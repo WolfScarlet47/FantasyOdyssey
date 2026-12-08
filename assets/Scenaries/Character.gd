@@ -80,7 +80,7 @@ func _disparo() -> void:
 	var proyectil := ESCENA_PROYECTIL.instantiate() as Area2D
 	get_parent().add_child(proyectil)
 	proyectil.global_position = global_position
-	proyectil.launch(global_position.direction_to(enemigo_cercano.global_position))
+	proyectil.call("launch", global_position.direction_to(enemigo_cercano.global_position))
 
 
 func _actualizar_barra_vida() -> void:
