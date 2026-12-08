@@ -34,5 +34,5 @@ func _on_area_entered(area: Area2D) -> void:
 
 	var character := area.get_parent()
 	if is_instance_valid(character) and character.has_method("take_damage"):
-		character.take_damage(damage)
+		character.call("take_damage", damage)
 	queue_free()
