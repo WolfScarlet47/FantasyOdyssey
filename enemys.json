@@ -1,0 +1,41 @@
+{
+	"enemigos" : {
+		"goblin" : {
+			"health" : 100,
+			"speed" : 200,
+			"damage" : 50,
+			"typeEnemy" : "meele"
+		},
+		"goblinDagger" : {
+			"health" : 100,
+			"speed" : 200,
+			"damage" : 100,
+			"typeEnemy" : "meele"
+		},
+		"goblinChaman" : {
+			"health" : 100,
+			"speed" : 200,
+			"damage" : 100,
+			"range" : 100,
+			"typeEnemy" : "distance" 
+		},
+		"slime" : {
+			"health" : 50,
+			"speed" : 400,
+			"damage" : 25,
+			"typeEnemy" : "meele" 
+		},
+		"orc" : {
+				"health" : 200,
+				"speed" : 150,
+				"damage" : 400,
+				"typeEnemy" : "meele" 
+		},
+		"ogre" : {
+			"health" : 1000,
+			"speed" : 200,
+			"damage" : 500,
+			"typeEnemy" : "boss" 
+		}
+	}
+}
