@@ -3,7 +3,7 @@ extends AnimatedSprite2D
 const RAPIDEZ: float = 250.0
 const TAMANO_MAPA: Vector2 = Vector2(2160.0, 1440.0)
 const MARGEN_LIMITE: float = 32.0
-const VIDA_MAXIMA: float = 100.0
+const VIDA_MAXIMA: float = 1000.0
 const ALCANCE_DISPARO: float = 250.0
 
 const ESCENA_PROYECTIL: PackedScene = preload("res://assets/Scenaries/projectile.tscn")
@@ -14,6 +14,7 @@ var barra_vida: TextureProgressBar
 
 func _ready() -> void:
 	barra_vida = get_node("../HealthHUD/HealthBar") as TextureProgressBar
+	barra_vida.max_value = VIDA_MAXIMA
 	$DamageArea.collision_layer = 1
 	$DamageArea.add_to_group("player_hitbox")
 	_actualizar_barra_vida()
