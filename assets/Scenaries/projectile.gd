@@ -38,5 +38,5 @@ func launch(flight_direction: Vector2) -> void:
 func _on_area_entered(area: Area2D) -> void:
 	var enemy := area.get_parent()
 	if is_instance_valid(enemy) and enemy.is_in_group("enemies") and enemy.has_method("take_damage"):
-		enemy.take_damage(damage)
+		enemy.call("take_damage", damage)
 		queue_free()
