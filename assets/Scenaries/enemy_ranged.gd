@@ -43,7 +43,7 @@ func _launch_fireball() -> void:
 		return
 
 	var fireball := FIREBALL_SCENE.instantiate() as Area2D
-	fireball.damage = attack_damage
+	fireball.set("damage", attack_damage)
 	get_parent().add_child(fireball)
 	fireball.global_position = global_position
 	fireball.launch(global_position.direction_to(target.global_position))
