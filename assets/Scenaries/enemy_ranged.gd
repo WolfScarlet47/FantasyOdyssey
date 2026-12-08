@@ -4,7 +4,7 @@ const FIREBALL_SCENE: PackedScene = preload("res://assets/Scenaries/fireball.tsc
 
 @export var preferred_distance: float = 360.0
 @export var minimum_distance: float = 230.0
-@export var fire_interval: float = 2.2
+@export var fire_interval: float = 10.0
 
 var fire_timer: Timer
 
@@ -18,18 +18,23 @@ func _ready() -> void:
 	fire_timer.start()
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(target) or not target.visible:
+		velocity = Vector2.ZERO
+		move_and_slide()
 		return
 
 	var distance := global_position.distance_to(target.global_position)
 	var direction := _get_target_direction()
 
 	if distance > preferred_distance:
-		global_position += direction * movement_speed * delta
+		velocity = direction * movement_speed
 	elif distance < minimum_distance:
-		global_position -= direction * movement_speed * delta
+		velocity = -direction * movement_speed
+	else:
+		velocity = Vector2.ZERO
 
+	move_and_slide()
 	_keep_inside_map()
 
 
@@ -38,6 +43,7 @@ func _launch_fireball() -> void:
 		return
 
 	var fireball := FIREBALL_SCENE.instantiate() as Area2D
+	fireball.damage = attack_damage
 	get_parent().add_child(fireball)
 	fireball.global_position = global_position
 	fireball.launch(global_position.direction_to(target.global_position))
