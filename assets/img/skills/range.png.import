@@ -11,7 +11,11 @@ metadata={
 [deps]
 
 source_file="res://assets/img/skills/range.png"
+<<<<<<< HEAD
 dest_files=["res://.godot/imported/range.png-fe48aac67eefe36be74436a26a9a259b.ctex"]
+=======
+dest_files=["res://.godot/imported/range.png-f3bb59cf084ca476a1cd477aa00025ba.ctex"]
+>>>>>>> 7fb6e1231f01dd6ef9278af86f7e45097326e703
 
 [params]
 

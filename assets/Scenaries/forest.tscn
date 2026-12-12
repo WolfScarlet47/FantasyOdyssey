@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://3hp7k51l5omk" path="res://assets/img/enemy/slime-2.png" id="14_6vyi0"]
 [ext_resource type="Texture2D" uid="uid://bagmfce7u37tb" path="res://assets/img/enemy/orc.png" id="15_oewxr"]
 [ext_resource type="Texture2D" uid="uid://dngdudx1sv8y0" path="res://assets/img/enemy/orc-2.png" id="16_d3tdb"]
+[ext_resource type="Script" path="res://assets/Scenaries/game_manager.gd" id="17_manager"]
 
 [sub_resource type="Shader" id="Shader_forest_ground"]
 code = "shader_type canvas_item;
@@ -276,3 +277,6 @@ position = Vector2(-759.99994, 211)
 scale = Vector2(8.980469, 8.128906)
 sprite_frames = SubResource("SpriteFrames_jtvhe")
 frame_progress = 0.8592997
+
+[node name="GameManager" type="Node" parent="."]
+script = ExtResource("17_manager")

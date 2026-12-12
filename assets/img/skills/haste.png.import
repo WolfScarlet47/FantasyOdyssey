@@ -11,7 +11,11 @@ metadata={
 [deps]
 
 source_file="res://assets/img/skills/haste.png"
+<<<<<<< HEAD
 dest_files=["res://.godot/imported/haste.png-aae8b1b938855bd3b3e2bb8a29801543.ctex"]
+=======
+dest_files=["res://.godot/imported/haste.png-6408ad7cac90c7efb53857784586d455.ctex"]
+>>>>>>> 7fb6e1231f01dd6ef9278af86f7e45097326e703
 
 [params]
 

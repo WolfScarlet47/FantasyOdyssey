@@ -1,6 +1,8 @@
 extends Node
 
+signal upgrade_selection_requested(wave_number: int)
 signal boss_fight_ready
+signal boss_defeated
 
 const TOTAL_WAVES: int = 10
 const MAX_ENEMIES_ON_SCREEN: int = 25
@@ -9,7 +11,6 @@ const EDGE_MARGIN: float = 32.0
 const SPAWN_DISTANCE_MIN: float = 500.0
 const SPAWN_DISTANCE_MAX: float = 750.0
 const MIN_ENEMY_SEPARATION: float = 64.0
-const INTERMISSION_SECONDS: float = 3.0
 
 @export var spawn_interval: float = 0.8
 @export var player_path: NodePath = NodePath("../Character")
@@ -24,7 +25,6 @@ const ENEMY_SCENES: Dictionary = {
 }
 const BOSS_SCENE: PackedScene = preload("res://assets/Scenaries/enemy_ogre.tscn")
 
-# Cada diccionario contiene el número exacto de enemigos de esa oleada.
 const WAVE_COMPOSITIONS: Array[Dictionary] = [
 	{"goblin": 10},
 	{"goblin": 14, "goblinDagger": 6},
@@ -43,154 +43,118 @@ var counter: Label
 var spawn_timer: Timer
 var random_generator := RandomNumberGenerator.new()
 var spawn_queue: Array[String] = []
-
 var current_wave: int = 1
 var enemies_in_wave: int = 10
 var enemies_spawned: int = 0
-var enemies_defeated: int = 0
-var waiting_for_next_wave: bool = false
+var waiting_for_upgrade: bool = false
 var boss_phase_started: bool = false
-
 
 func _ready() -> void:
 	player = get_node_or_null(player_path) as Node2D
 	counter = get_node_or_null(counter_path) as Label
 	random_generator.randomize()
-
-	if player == null:
-		push_error("WaveManager: no se encontró el personaje.")
+	if player == null or counter == null:
+		push_error("WaveManager: faltan referencias al jugador o al contador.")
 		return
-	if counter == null:
-		push_error("WaveManager: no se encontró el contador de oleadas.")
-		return
-
-	_preparar_oleada()
+	_prepare_wave()
 	spawn_timer = Timer.new()
 	spawn_timer.wait_time = spawn_interval
 	spawn_timer.timeout.connect(_spawn_next_enemy)
 	add_child(spawn_timer)
 	spawn_timer.start()
-	_actualizar_contador()
-
+	_update_counter()
 
 func _process(_delta: float) -> void:
-	if boss_phase_started or player == null:
+	if boss_phase_started or waiting_for_upgrade or player == null:
 		return
+	var active_enemies := get_tree().get_nodes_in_group("enemies").size()
+	_update_counter()
+	if enemies_spawned >= enemies_in_wave and active_enemies == 0:
+		_complete_wave()
 
-	var enemigos_activos := get_tree().get_nodes_in_group("enemies").size()
-	enemies_defeated = enemies_spawned - enemigos_activos
-	_actualizar_contador()
-
-	if enemies_spawned >= enemies_in_wave and enemigos_activos == 0 and not waiting_for_next_wave:
-		_completar_oleada()
-
-
-# Construye la lista de enemigos y mezcla su orden para esta partida.
-func _preparar_oleada() -> void:
+func _prepare_wave() -> void:
 	spawn_queue.clear()
-	var composicion: Dictionary = WAVE_COMPOSITIONS[current_wave - 1]
-
-	for enemy_id in composicion.keys():
-		for _i in range(int(composicion[enemy_id])):
+	var composition: Dictionary = WAVE_COMPOSITIONS[current_wave - 1]
+	for enemy_id in composition.keys():
+		for _i in range(int(composition[enemy_id])):
 			spawn_queue.append(str(enemy_id))
-
 	spawn_queue.shuffle()
 	enemies_in_wave = spawn_queue.size()
 	enemies_spawned = 0
-	enemies_defeated = 0
-
 
 func _spawn_next_enemy() -> void:
-	if boss_phase_started or waiting_for_next_wave or player == null:
+	if boss_phase_started or waiting_for_upgrade or player == null or spawn_queue.is_empty():
 		return
-	if spawn_queue.is_empty():
+	if get_tree().get_nodes_in_group("enemies").size() >= MAX_ENEMIES_ON_SCREEN:
 		return
-
-	var enemigos_activos := get_tree().get_nodes_in_group("enemies").size()
-	if enemigos_activos >= MAX_ENEMIES_ON_SCREEN:
+	var position_to_spawn := _find_spawn_position()
+	if position_to_spawn == Vector2(-1.0, -1.0):
 		return
-
-	var posicion := _buscar_posicion_de_aparicion()
-	if posicion == Vector2(-1.0, -1.0):
-		return
-
 	var enemy_id: String = spawn_queue.pop_front()
-	var escena: PackedScene = ENEMY_SCENES[enemy_id]
-	var enemigo := escena.instantiate() as Node2D
-	get_parent().add_child(enemigo)
-	enemigo.global_position = posicion
+	var enemy_scene: PackedScene = ENEMY_SCENES[enemy_id]
+	var enemy := enemy_scene.instantiate() as Node2D
+	get_parent().add_child(enemy)
+	enemy.global_position = position_to_spawn
 	enemies_spawned += 1
-	_actualizar_contador()
+	_update_counter()
 
-
-# Evita los bordes del mapa y procura que no aparezcan todos amontonados.
-func _buscar_posicion_de_aparicion() -> Vector2:
-	for _intento in range(40):
-		var angulo := random_generator.randf_range(0.0, TAU)
-		var distancia := random_generator.randf_range(SPAWN_DISTANCE_MIN, SPAWN_DISTANCE_MAX)
-		var posicion := player.global_position + Vector2.RIGHT.rotated(angulo) * distancia
-
-		if posicion.x < EDGE_MARGIN or posicion.x > MAP_SIZE.x - EDGE_MARGIN:
+func _find_spawn_position() -> Vector2:
+	for _attempt in range(40):
+		var angle := random_generator.randf_range(0.0, TAU)
+		var distance := random_generator.randf_range(SPAWN_DISTANCE_MIN, SPAWN_DISTANCE_MAX)
+		var spawn_position := player.global_position + Vector2.RIGHT.rotated(angle) * distance
+		if spawn_position.x < EDGE_MARGIN or spawn_position.x > MAP_SIZE.x - EDGE_MARGIN:
 			continue
-		if posicion.y < EDGE_MARGIN or posicion.y > MAP_SIZE.y - EDGE_MARGIN:
+		if spawn_position.y < EDGE_MARGIN or spawn_position.y > MAP_SIZE.y - EDGE_MARGIN:
 			continue
-
-		var demasiado_cerca := false
-		for nodo in get_tree().get_nodes_in_group("enemies"):
-			var enemigo := nodo as Node2D
-			if is_instance_valid(enemigo) and enemigo.global_position.distance_to(posicion) < MIN_ENEMY_SEPARATION:
-				demasiado_cerca = true
+		var crowded := false
+		for node in get_tree().get_nodes_in_group("enemies"):
+			var enemy := node as Node2D
+			if is_instance_valid(enemy) and enemy.global_position.distance_to(spawn_position) < MIN_ENEMY_SEPARATION:
+				crowded = true
 				break
-		if demasiado_cerca:
-			continue
-
-		return posicion
-
+		if not crowded:
+			return spawn_position
 	return Vector2(-1.0, -1.0)
 
-
-func _completar_oleada() -> void:
-	waiting_for_next_wave = true
-	spawn_timer.stop()
-
-	if current_wave >= TOTAL_WAVES:
-		_iniciar_jefe()
+func _complete_wave() -> void:
+	if waiting_for_upgrade:
 		return
-
+	waiting_for_upgrade = true
+	spawn_timer.stop()
 	counter.text = "OLEADA %d COMPLETADA" % current_wave
-	await get_tree().create_timer(INTERMISSION_SECONDS).timeout
+	upgrade_selection_requested.emit(current_wave)
 
+func continue_after_upgrade() -> void:
+	if not waiting_for_upgrade:
+		return
+	waiting_for_upgrade = false
+	if current_wave >= TOTAL_WAVES:
+		_start_boss()
+		return
 	current_wave += 1
-	_preparar_oleada()
-	waiting_for_next_wave = false
+	_prepare_wave()
 	spawn_timer.start()
-	_actualizar_contador()
+	_update_counter()
 
-
-func _iniciar_jefe() -> void:
+func _start_boss() -> void:
 	boss_phase_started = true
 	counter.text = "JEFE FINAL: OGRO"
 	var boss := BOSS_SCENE.instantiate() as Node2D
 	get_parent().add_child(boss)
-	boss.global_position = _buscar_posicion_de_aparicion()
+	boss.global_position = _find_spawn_position()
 	if boss.global_position == Vector2(-1.0, -1.0):
 		boss.global_position = player.global_position + Vector2(600.0, 0.0)
-	boss.tree_exited.connect(_al_derrotar_jefe)
+	boss.tree_exited.connect(_on_boss_defeated)
 	boss_fight_ready.emit()
 
-
-func _al_derrotar_jefe() -> void:
+func _on_boss_defeated() -> void:
 	if is_instance_valid(counter):
 		counter.text = "JEFE DERROTADO"
+	boss_defeated.emit()
 
-
-func _actualizar_contador() -> void:
+func _update_counter() -> void:
 	if not is_instance_valid(counter):
 		return
-
-	var restantes := enemies_in_wave - enemies_defeated
-	counter.text = "OLEADA %d/%d     ENEMIGOS RESTANTES: %d" % [
-		current_wave,
-		TOTAL_WAVES,
-		maxi(0, restantes)
-	]
+	var remaining := enemies_in_wave - enemies_spawned + get_tree().get_nodes_in_group("enemies").size()
+	counter.text = "OLEADA %d/%d     ENEMIGOS RESTANTES: %d" % [current_wave, TOTAL_WAVES, maxi(0, remaining)]

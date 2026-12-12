@@ -1,89 +1,108 @@
 extends AnimatedSprite2D
 
-const RAPIDEZ: float = 250.0
-const TAMANO_MAPA: Vector2 = Vector2(2160.0, 1440.0)
-const MARGEN_LIMITE: float = 32.0
-const VIDA_MAXIMA: float = 1000.0
-const ALCANCE_DISPARO: float = 250.0
+signal died
 
-const ESCENA_PROYECTIL: PackedScene = preload("res://assets/Scenaries/projectile.tscn")
+const MAP_SIZE: Vector2 = Vector2(2160.0, 1440.0)
+const EDGE_MARGIN: float = 32.0
+const PROJECTILE_SCENE: PackedScene = preload("res://assets/Scenaries/projectile.tscn")
 
-var vida: float = VIDA_MAXIMA
-var barra_vida: TextureProgressBar
-
+var max_health: float = 1000.0
+var health: float = 1000.0
+var movement_speed: float = 250.0
+var attack_damage: float = 50.0
+var attack_interval: float = 0.5
+var attack_range: float = 250.0
+var lifesteal_percent: float = 0.0
+var health_bar: TextureProgressBar
+var attack_timer: Timer
+var is_dead: bool = false
 
 func _ready() -> void:
-	barra_vida = get_node("../HealthHUD/HealthBar") as TextureProgressBar
-	barra_vida.max_value = VIDA_MAXIMA
+	add_to_group("player")
+	health_bar = get_node("../HealthHUD/HealthBar") as TextureProgressBar
+	health_bar.max_value = max_health
 	$DamageArea.collision_layer = 1
 	$DamageArea.add_to_group("player_hitbox")
-	_actualizar_barra_vida()
-
-	_crear_temporizador(0.5, _disparo)
-
+	_update_health_bar()
+	attack_timer = Timer.new()
+	attack_timer.wait_time = attack_interval
+	attack_timer.timeout.connect(_shoot)
+	add_child(attack_timer)
+	attack_timer.start()
 
 func _process(delta: float) -> void:
-	if vida <= 0.0:
+	if is_dead:
 		return
-
-	var x: float = Input.get_axis("ui_left", "ui_right")
-	var y: float = Input.get_axis("ui_up", "ui_down")
-	var direccion: Vector2 = Vector2(x, y).normalized()
-	position += direccion * RAPIDEZ * delta
-
-	position.x = clampf(position.x, MARGEN_LIMITE, TAMANO_MAPA.x - MARGEN_LIMITE)
-	position.y = clampf(position.y, MARGEN_LIMITE, TAMANO_MAPA.y - MARGEN_LIMITE)
-
+	var direction := Vector2(
+		Input.get_axis("ui_left", "ui_right"),
+		Input.get_axis("ui_up", "ui_down")
+	).normalized()
+	position += direction * movement_speed * delta
+	position.x = clampf(position.x, EDGE_MARGIN, MAP_SIZE.x - EDGE_MARGIN)
+	position.y = clampf(position.y, EDGE_MARGIN, MAP_SIZE.y - EDGE_MARGIN)
 
 func take_damage(amount: float) -> void:
-	if vida <= 0.0:
+	if is_dead:
 		return
-	vida = maxf(0.0, vida - amount)
-	_actualizar_barra_vida()
-	if vida <= 0.0:
-		_morir()
+	health = maxf(0.0, health - amount)
+	_update_health_bar()
+	if health <= 0.0:
+		is_dead = true
+		visible = false
+		$DamageArea.set_deferred("monitoring", false)
+		$DamageArea.set_deferred("monitorable", false)
+		attack_timer.stop()
+		died.emit()
 
-
-func _morir() -> void:
-	visible = false
-	$DamageArea.set_deferred("monitoring", false)
-	$DamageArea.set_deferred("monitorable", false)
-
-
-func _crear_temporizador(intervalo: float, accion: Callable) -> void:
-	var temporizador := Timer.new()
-	temporizador.wait_time = intervalo
-	temporizador.timeout.connect(accion)
-	add_child(temporizador)
-	temporizador.start()
-
-
-func _disparo() -> void:
-	if vida <= 0.0 or not visible:
+func heal(amount: float) -> void:
+	if is_dead or amount <= 0.0:
 		return
+	health = minf(max_health, health + amount)
+	_update_health_bar()
 
-	var enemigo_cercano: Node2D
-	var distancia_menor: float = ALCANCE_DISPARO
+func apply_upgrade(upgrade_id: String) -> void:
+	match upgrade_id:
+		"health":
+			max_health += 100.0
+			health += 100.0
+		"damage":
+			attack_damage += 25.0
+		"speed":
+			movement_speed += 25.0
+		"haste":
+			attack_interval = maxf(0.1, attack_interval - 0.5)
+			attack_timer.wait_time = attack_interval
+			attack_timer.start()
+		"range":
+			attack_range += 50.0
+		"vampirism":
+			lifesteal_percent += 0.05
+	_update_health_bar()
 
-	for nodo in get_tree().get_nodes_in_group("enemies"):
-		var enemigo := nodo as Node2D
-		if not is_instance_valid(enemigo):
+func _shoot() -> void:
+	if is_dead or not visible:
+		return
+	var nearest_enemy: Node2D
+	var nearest_distance := attack_range
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var enemy := node as Node2D
+		if not is_instance_valid(enemy):
 			continue
-
-		var distancia := global_position.distance_to(enemigo.global_position)
-		if distancia <= distancia_menor:
-			distancia_menor = distancia
-			enemigo_cercano = enemigo
-
-	if not is_instance_valid(enemigo_cercano):
+		var distance := global_position.distance_to(enemy.global_position)
+		if distance <= nearest_distance:
+			nearest_distance = distance
+			nearest_enemy = enemy
+	if not is_instance_valid(nearest_enemy):
 		return
+	var projectile := PROJECTILE_SCENE.instantiate() as Area2D
+	projectile.set("damage", attack_damage)
+	projectile.set("lifesteal_percent", lifesteal_percent)
+	projectile.set("max_distance", attack_range + 50.0)
+	get_parent().add_child(projectile)
+	projectile.global_position = global_position
+	projectile.call("launch", global_position.direction_to(nearest_enemy.global_position))
 
-	var proyectil := ESCENA_PROYECTIL.instantiate() as Area2D
-	get_parent().add_child(proyectil)
-	proyectil.global_position = global_position
-	proyectil.call("launch", global_position.direction_to(enemigo_cercano.global_position))
-
-
-func _actualizar_barra_vida() -> void:
-	if is_instance_valid(barra_vida):
-		barra_vida.value = vida
+func _update_health_bar() -> void:
+	if is_instance_valid(health_bar):
+		health_bar.max_value = max_health
+		health_bar.value = health
