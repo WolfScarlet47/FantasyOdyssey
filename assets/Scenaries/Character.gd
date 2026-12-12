@@ -97,6 +97,7 @@ func _shoot() -> void:
 	var projectile := PROJECTILE_SCENE.instantiate() as Area2D
 	projectile.set("damage", attack_damage)
 	projectile.set("lifesteal_percent", lifesteal_percent)
+	projectile.set("max_distance", attack_range + 50.0)
 	get_parent().add_child(projectile)
 	projectile.global_position = global_position
 	projectile.call("launch", global_position.direction_to(nearest_enemy.global_position))

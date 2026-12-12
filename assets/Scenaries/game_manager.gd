@@ -45,6 +45,7 @@ func _create_overlay(title: String, subtitle: String = "") -> VBoxContainer:
 	overlay.process_mode = Node.PROCESS_MODE_ALWAYS
 	var canvas := CanvasLayer.new()
 	canvas.name = "MenuLayer"
+	canvas.layer = 20
 	canvas.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(canvas)
 	canvas.add_child(overlay)
