@@ -10,7 +10,7 @@ metadata={
 
 [deps]
 
-source_file="res://assets/img/habities/vapirism.png"
+source_file="res://assets/img/skills/vapirism.png"
 dest_files=["res://.godot/imported/vapirism.png-e7eef2ae30f5c00cd50322745e87a835.ctex"]
 
 [params]

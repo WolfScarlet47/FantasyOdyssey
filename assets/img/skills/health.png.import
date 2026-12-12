@@ -10,7 +10,7 @@ metadata={
 
 [deps]
 
-source_file="res://assets/img/habities/health.png"
+source_file="res://assets/img/skills/health.png"
 dest_files=["res://.godot/imported/health.png-2e250fcc77619cd556889ba1178dd208.ctex"]
 
 [params]
