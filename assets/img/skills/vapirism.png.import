@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgc7yc4no62hp"
-path="res://.godot/imported/vapirism.png-e7eef2ae30f5c00cd50322745e87a835.ctex"
+path="res://.godot/imported/vapirism.png-22b7ccdea644b75dfb830da9bdc6227d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/img/habities/vapirism.png"
-dest_files=["res://.godot/imported/vapirism.png-e7eef2ae30f5c00cd50322745e87a835.ctex"]
+source_file="res://assets/img/skills/vapirism.png"
+dest_files=["res://.godot/imported/vapirism.png-22b7ccdea644b75dfb830da9bdc6227d.ctex"]
 
 [params]
 

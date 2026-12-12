@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://w7b7cebsqwbi"
-path="res://.godot/imported/damage.png-46351dc79229c647f752510b9869e361.ctex"
+path="res://.godot/imported/damage.png-67778c089fc7b22147832d1a0bdeafd1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/img/habities/damage.png"
-dest_files=["res://.godot/imported/damage.png-46351dc79229c647f752510b9869e361.ctex"]
+source_file="res://assets/img/skills/damage.png"
+dest_files=["res://.godot/imported/damage.png-67778c089fc7b22147832d1a0bdeafd1.ctex"]
 
 [params]
 

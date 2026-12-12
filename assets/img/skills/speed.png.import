@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://t3ngif2yib6l"
-path="res://.godot/imported/speed.png-b3bbf6ab9ce96ed5c38da62f2a46151f.ctex"
+path="res://.godot/imported/speed.png-aed041190b129cb9de53cddb5ce0fb6e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/img/habities/speed.png"
-dest_files=["res://.godot/imported/speed.png-b3bbf6ab9ce96ed5c38da62f2a46151f.ctex"]
+source_file="res://assets/img/skills/speed.png"
+dest_files=["res://.godot/imported/speed.png-aed041190b129cb9de53cddb5ce0fb6e.ctex"]
 
 [params]
 
