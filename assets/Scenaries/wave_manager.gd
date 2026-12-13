@@ -58,7 +58,7 @@ func _ready() -> void:
 		return
 	_prepare_wave()
 	spawn_timer = Timer.new()
-	spawn_timer.wait_time = spawn_interval
+	spawn_timer.wait_time = _get_spawn_interval()
 	spawn_timer.timeout.connect(_spawn_next_enemy)
 	add_child(spawn_timer)
 	spawn_timer.start()
@@ -71,6 +71,11 @@ func _process(_delta: float) -> void:
 	_update_counter()
 	if enemies_spawned >= enemies_in_wave and active_enemies == 0:
 		_complete_wave()
+
+func _get_spawn_interval() -> float:
+	if current_wave < 6:
+		return spawn_interval
+	return maxf(0.35, spawn_interval - float(current_wave - 5) * 0.08)
 
 func _prepare_wave() -> void:
 	spawn_queue.clear()
@@ -122,7 +127,7 @@ func _complete_wave() -> void:
 		return
 	waiting_for_upgrade = true
 	spawn_timer.stop()
-	counter.text = "OLEADA %d COMPLETADA" % current_wave
+	counter.text = "Oleada %d completada" % current_wave
 	upgrade_selection_requested.emit(current_wave)
 
 func continue_after_upgrade() -> void:
@@ -134,12 +139,13 @@ func continue_after_upgrade() -> void:
 		return
 	current_wave += 1
 	_prepare_wave()
+	spawn_timer.wait_time = _get_spawn_interval()
 	spawn_timer.start()
 	_update_counter()
 
 func _start_boss() -> void:
 	boss_phase_started = true
-	counter.text = "JEFE FINAL: OGRO"
+	counter.text = "Jefe final: Ogro"
 	var boss := BOSS_SCENE.instantiate() as Node2D
 	get_parent().add_child(boss)
 	boss.global_position = _find_spawn_position()
@@ -150,11 +156,11 @@ func _start_boss() -> void:
 
 func _on_boss_defeated() -> void:
 	if is_instance_valid(counter):
-		counter.text = "JEFE DERROTADO"
+		counter.text = "Jefe derrotado"
 	boss_defeated.emit()
 
 func _update_counter() -> void:
 	if not is_instance_valid(counter):
 		return
 	var remaining := enemies_in_wave - enemies_spawned + get_tree().get_nodes_in_group("enemies").size()
-	counter.text = "OLEADA %d/%d     ENEMIGOS RESTANTES: %d" % [current_wave, TOTAL_WAVES, maxi(0, remaining)]
+	counter.text = "Oleada %d\nEnemigos restantes %d" % [current_wave, maxi(0, remaining)]
