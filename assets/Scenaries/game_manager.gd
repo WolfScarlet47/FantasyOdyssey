@@ -14,10 +14,21 @@ var wave_manager: Node
 var overlay: ColorRect
 var menu_state: String = "start"
 var rng := RandomNumberGenerator.new()
+var music_player: AudioStreamPlayer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	rng.randomize()
+	music_player = AudioStreamPlayer.new()
+	music_player.name = "BackgroundMusic"
+	music_player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	var music_stream := load("res://assets/music/beastForest.mp3") as AudioStreamMP3
+	if music_stream != null:
+		music_stream.loop = true
+		music_player.stream = music_stream
+		add_child(music_player)
+	else:
+		push_warning("GameManager: no se pudo cargar la música de fondo.")
 	player = get_node("../Character")
 	wave_manager = get_node("../WaveManager")
 	player.connect("died", _on_player_died)
@@ -102,12 +113,14 @@ func _start_game() -> void:
 	_clear_overlay()
 	menu_state = "playing"
 	get_tree().paused = false
+	if is_instance_valid(music_player) and music_player.stream != null and not music_player.playing:
+		music_player.play()
 
 func _show_pause_menu() -> void:
 	menu_state = "paused"
 	get_tree().paused = true
 	var column := _create_overlay("PAUSA", "La partida está detenida.")
-	_add_text_button(column, "Continuar", _resume_game)
+	_add_image_button(column, "res://assets/img/menu/continueButton.png", "Continuar", _resume_game)
 	_add_image_button(column, "res://assets/img/menu/restartButton.png", "Reiniciar", _restart_game)
 	_add_image_button(column, "res://assets/img/menu/exitButton.png", "Salir", _quit_game)
 
@@ -183,8 +196,12 @@ func _on_player_died() -> void:
 	_add_image_button(column, "res://assets/img/menu/exitButton.png", "Salir", _quit_game)
 
 func _on_victory() -> void:
-	menu_state = "victory"
+	if menu_state == "victory_pending" or menu_state == "victory":
+		return
+	menu_state = "victory_pending"
 	get_tree().paused = true
+	await get_tree().create_timer(1.0, true).timeout
+	menu_state = "victory"
 	var column := _create_overlay("¡VICTORIA!", "Has derrotado al ogro y completado Fantasy Odyssey.")
 	_add_image_button(column, "res://assets/img/menu/restartButton.png", "Jugar de nuevo", _restart_game)
 	_add_image_button(column, "res://assets/img/menu/exitButton.png", "Salir", _quit_game)

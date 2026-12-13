@@ -42,7 +42,7 @@ func take_damage(amount: float) -> void:
 		queue_free()
 
 func _drop_potion_if_rolled() -> void:
-	if randf() >= 0.10:
+	if randf() >= 0.05:
 		return
 	var potion := POTION_SCENE.instantiate() as Area2D
 	get_parent().add_child(potion)
