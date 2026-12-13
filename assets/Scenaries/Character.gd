@@ -70,7 +70,7 @@ func apply_upgrade(upgrade_id: String) -> void:
 		"speed":
 			movement_speed += 25.0
 		"haste":
-			attack_interval = maxf(0.1, attack_interval - 0.5)
+			attack_interval = maxf(0.1, attack_interval - 0.2)
 			attack_timer.wait_time = attack_interval
 			attack_timer.start()
 		"range":

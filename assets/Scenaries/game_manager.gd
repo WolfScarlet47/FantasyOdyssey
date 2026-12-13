@@ -4,7 +4,7 @@ const UPGRADE_DATA: Array[Dictionary] = [
 	{"id":"health", "title":"Vida", "description":"+100 de vida máxima", "icon":"res://assets/img/skills/health.png"},
 	{"id":"damage", "title":"Daño", "description":"+25 de daño por ataque", "icon":"res://assets/img/skills/damage.png"},
 	{"id":"speed", "title":"Velocidad", "description":"+25 de velocidad", "icon":"res://assets/img/skills/speed.png"},
-	{"id":"haste", "title":"Velocidad de ataque", "description":"-0,5 s entre ataques", "icon":"res://assets/img/skills/haste.png"},
+	{"id":"haste", "title":"Velocidad de ataque", "description":"-0,2 s entre ataques", "icon":"res://assets/img/skills/haste.png"},
 	{"id":"range", "title":"Rango", "description":"+50 de alcance", "icon":"res://assets/img/skills/range.png"},
 	{"id":"vampirism", "title":"Vampirismo", "description":"+5% de robo de vida", "icon":"res://assets/img/skills/vapirism.png"}
 ]
@@ -35,7 +35,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_resume_game()
 			get_viewport().set_input_as_handled()
 
-func _create_overlay(title: String, subtitle: String = "") -> VBoxContainer:
+func _create_overlay(title: String, subtitle: String = "", panel_size: Vector2 = Vector2(620, 360)) -> VBoxContainer:
 	if is_instance_valid(overlay):
 		_clear_overlay()
 	overlay = ColorRect.new()
@@ -53,7 +53,7 @@ func _create_overlay(title: String, subtitle: String = "") -> VBoxContainer:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(center)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(620, 360)
+	panel.custom_minimum_size = panel_size
 	center.add_child(panel)
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -88,7 +88,7 @@ func _add_image_button(parent: Control, image_path: String, fallback_text: Strin
 	button.texture_normal = texture
 	button.ignore_texture_size = true
 	button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	button.custom_minimum_size = Vector2(220, 72)
+	button.custom_minimum_size = Vector2(360, 120)
 	button.pressed.connect(action)
 	parent.add_child(button)
 
@@ -96,7 +96,7 @@ func _show_start_menu() -> void:
 	menu_state = "start"
 	var column := _create_overlay("FANTASY ODYSSEY", "Sobrevive a las diez oleadas y derrota al ogro.")
 	_add_image_button(column, "res://assets/img/menu/startButton.png", "JUGAR", _start_game)
-	_add_text_button(column, "Salir", _quit_game)
+	_add_image_button(column, "res://assets/img/menu/exitButton.png", "Salir", _quit_game)
 
 func _start_game() -> void:
 	_clear_overlay()
@@ -119,24 +119,54 @@ func _resume_game() -> void:
 func _show_upgrade_menu(wave_number: int) -> void:
 	menu_state = "upgrade"
 	get_tree().paused = true
-	var column := _create_overlay("OLEADA %d COMPLETADA" % wave_number, "Escoge una mejora para continuar.")
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 14)
-	column.add_child(row)
+	var column := _create_overlay(
+		"OLEADA %d COMPLETADA" % wave_number,
+		"Escoge una mejora para continuar.",
+		Vector2(820, 650)
+	)
 	var choices := UPGRADE_DATA.duplicate(true)
 	choices.shuffle()
 	for i in range(3):
 		var upgrade: Dictionary = choices[i]
-		var card := Button.new()
-		card.custom_minimum_size = Vector2(165, 190)
-		card.text = "%s\n%s\nElegir" % [upgrade["title"], upgrade["description"]]
-		card.icon = load(str(upgrade["icon"])) as Texture2D
-		card.expand_icon = true
-		card.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		card.add_theme_font_size_override("font_size", 17)
-		card.pressed.connect(_choose_upgrade.bind(str(upgrade["id"])))
-		row.add_child(card)
+		var option := Button.new()
+		option.custom_minimum_size = Vector2(700, 112)
+		option.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		option.pressed.connect(_choose_upgrade.bind(str(upgrade["id"])))
+
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 22)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		option.add_child(row)
+
+		var icon := TextureRect.new()
+		icon.texture = load(str(upgrade["icon"])) as Texture2D
+		icon.custom_minimum_size = Vector2(92, 92)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(icon)
+
+		var text_column := VBoxContainer.new()
+		text_column.alignment = BoxContainer.ALIGNMENT_CENTER
+		text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(text_column)
+
+		var title := Label.new()
+		title.text = str(upgrade["title"])
+		title.add_theme_font_size_override("font_size", 23)
+		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		text_column.add_child(title)
+
+		var description := Label.new()
+		description.text = str(upgrade["description"])
+		description.add_theme_font_size_override("font_size", 18)
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		description.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		text_column.add_child(description)
+
+		column.add_child(option)
 
 func _choose_upgrade(upgrade_id: String) -> void:
 	player.call("apply_upgrade", upgrade_id)

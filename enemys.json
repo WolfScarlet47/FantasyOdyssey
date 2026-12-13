@@ -32,7 +32,7 @@
 				"typeEnemy" : "meele" 
 		},
 		"ogre" : {
-			"health" : 1000,
+			"health" : 10000,
 			"speed" : 200,
 			"damage" : 500,
 			"typeEnemy" : "boss" 
