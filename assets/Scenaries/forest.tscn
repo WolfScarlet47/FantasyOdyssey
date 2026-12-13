@@ -216,22 +216,22 @@ mouse_filter = 2
 texture_progress = ExtResource("7_fill")
 
 [node name="WaveCounter" type="Label" parent="HealthHUD" unique_id=1369102007]
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -280.0
-offset_top = 8.0
-offset_right = 280.0
-offset_bottom = 56.0
-grow_horizontal = 2
+anchors_preset = 6
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -420.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = 84.0
+grow_horizontal = 0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 24
-text = "OLEADA 1/10     ENEMIGOS RESTANTES: 10"
-horizontal_alignment = 1
-vertical_alignment = 1
+theme_override_font_sizes/font_size = 20
+text = "Oleada 1\nEnemigos restantes 10"
+horizontal_alignment = 2
+vertical_alignment = 0
 
 [node name="WaveManager" type="Node" parent="." unique_id=1564430546]
 script = ExtResource("8_waves")

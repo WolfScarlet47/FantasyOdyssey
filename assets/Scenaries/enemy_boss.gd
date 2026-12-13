@@ -11,10 +11,10 @@ var boss_state: String = "chase"
 var state_time: float = 0.0
 var charge_direction: Vector2 = Vector2.ZERO
 var charge_line: Line2D
-var has_hit_player: bool = false
 
 func _ready() -> void:
 	super._ready()
+	attack_damage = 600.0
 	charge_line = Line2D.new()
 	charge_line.width = 5.0
 	charge_line.default_color = Color(1.0, 0.18, 0.08, 0.8)
@@ -27,6 +27,10 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		move_and_slide()
 		return
+
+	# El ogro inflige daño al tocar al jugador, independientemente de su estado.
+	try_melee_attack(global_position.distance_to(target.global_position) <= charge_hit_radius)
+
 	match boss_state:
 		"chase":
 			var distance := global_position.distance_to(target.global_position)
@@ -47,7 +51,6 @@ func _physics_process(delta: float) -> void:
 			velocity = charge_direction * charge_speed
 			move_and_slide()
 			_keep_inside_map()
-			_check_charge_hit()
 			state_time -= delta
 			if state_time <= 0.0:
 				velocity = Vector2.ZERO
@@ -70,16 +73,7 @@ func _begin_telegraph() -> void:
 		charge_direction = Vector2.RIGHT
 	charge_line.points = PackedVector2Array([Vector2.ZERO, charge_direction * telegraph_distance])
 	charge_line.visible = true
-	has_hit_player = false
 
 func _begin_charge() -> void:
 	boss_state = "charge"
 	state_time = charge_duration
-
-func _check_charge_hit() -> void:
-	if has_hit_player or not is_instance_valid(target):
-		return
-	if global_position.distance_to(target.global_position) <= charge_hit_radius:
-		if target.has_method("take_damage"):
-			target.call("take_damage", attack_damage)
-		has_hit_player = true

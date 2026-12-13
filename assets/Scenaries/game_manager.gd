@@ -21,7 +21,7 @@ func _ready() -> void:
 	rng.randomize()
 	music_player = AudioStreamPlayer.new()
 	music_player.name = "BackgroundMusic"
-	music_player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	music_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	var music_stream := load("res://assets/music/beastForest.mp3") as AudioStreamMP3
 	if music_stream != null:
 		music_stream.loop = true
